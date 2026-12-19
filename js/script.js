@@ -539,8 +539,9 @@ async function handleQurbaniSubmit(e) {
     }
 
     const total = calculateQurbaniTotal(data.animalType, parseInt(data.quantity));
+    const amount = `${formatCurrency(total.min)} - ${formatCurrency(total.max)}`;
     try {
-        if (!await saveWebsiteSubmission('qurbani', { ...data, amount: total }, e.target)) return;
+        if (!await saveWebsiteSubmission('qurbani', { ...data, amount }, e.target)) return;
     } catch (error) {
         console.error('Unable to save Layyah arrangement.', error);
         showNotification(error.message || 'Your Layyah arrangement could not be submitted. Please try again.', 'error');
@@ -576,13 +577,15 @@ async function handleContactSubmit(e) {
 
 // Calculate Qurbani Total
 function calculateQurbaniTotal(animalType, quantity) {
-    const prices = {
-        'sheep': 450,
-        'goat': 400,
-        'cow': 2800,
-        'camel': 3500
+    const priceRanges = {
+        'sheep': { min: 2000, max: 10000 },
+        'goat': { min: 1000, max: 3000 },
+        'cow': { min: 8000, max: 30000 },
+        'camel': { min: 15000, max: 50000 }
     };
-    return (prices[animalType] || 0) * quantity;
+    const range = priceRanges[animalType];
+    if (!range) return { min: 0, max: 0 };
+    return { min: range.min * quantity, max: range.max * quantity };
 }
 
 // ============================================
@@ -724,7 +727,7 @@ function initQurbaniCalculator() {
             const animalType = animalSelect.value;
             const quantity = parseInt(quantityInput.value) || 0;
             const total = calculateQurbaniTotal(animalType, quantity);
-            totalDisplay.textContent = formatCurrency(total);
+            totalDisplay.textContent = `${formatCurrency(total.min)} - ${formatCurrency(total.max)}`;
         }
 
         animalSelect.addEventListener('change', updateTotal);
