@@ -53,7 +53,7 @@ const SITE_TRANSLATIONS = {
         "Select Subject": "Select Subject",
         "Admissions Inquiry": "Admissions Inquiry",
         "Donations & Zakat": "Donations & Zakat",
-        "Eid al-Adha Layyah": "Eid al-Adha Layyah",
+        "Eid al-Adha Eid Sacrifice": "Eid al-Adha Eid Sacrifice",
         "General Inquiry": "General Inquiry",
         "Feedback": "Feedback",
         "Other": "Other",
@@ -126,7 +126,7 @@ const SITE_TRANSLATIONS = {
         "Select Subject": "اختر الموضوع",
         "Admissions Inquiry": "استفسار القبول",
         "Donations & Zakat": "التبرعات والزكاة",
-        "Eid al-Adha Layyah": "ضحايا عيد الأضحى",
+        "Eid al-Adha Eid Sacrifice": "أضحية عيد الأضحى",
         "General Inquiry": "استفسار عام",
         "Feedback": "ملاحظات",
         "Other": "أخرى",
@@ -543,12 +543,12 @@ async function handleQurbaniSubmit(e) {
     try {
         if (!await saveWebsiteSubmission('qurbani', { ...data, amount }, e.target)) return;
     } catch (error) {
-        console.error('Unable to save Layyah arrangement.', error);
-        showNotification(error.message || 'Your Layyah arrangement could not be submitted. Please try again.', 'error');
+        console.error('Unable to save Eid Sacrifice arrangement.', error);
+        showNotification(error.message || 'Your Eid Sacrifice arrangement could not be submitted. Please try again.', 'error');
         return;
     }
 
-    showNotification(`Layyah arrangement submitted! Total: GHS ${total}. We will contact you for payment.`, 'success');
+    showNotification(`Eid Sacrifice arrangement submitted! Total: GHS ${total}. We will contact you for payment.`, 'success');
     e.target.reset();
 }
 

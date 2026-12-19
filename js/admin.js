@@ -110,7 +110,7 @@ function submissionTypeLabel(type) {
         message: 'Message',
         donation: 'Donation request',
         zakat: 'Zakat request',
-        qurbani: 'Layyah request',
+        qurbani: 'Eid Sacrifice request',
         admission: 'Admission'
     })[type] || 'Website request';
 }
