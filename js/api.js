@@ -16,9 +16,22 @@
             headers,
             credentials: 'include'
         });
-        const result = response.status === 204 ? {} : await response.json();
+        let result = {};
+        if (response.status !== 204) {
+            const body = await response.text();
+            if (!body.trim()) {
+                throw new Error(`Server returned an empty response (${response.status}).`);
+            }
+            try {
+                result = JSON.parse(body);
+            } catch {
+                throw new Error(response.ok
+                    ? `Server returned an invalid JSON response (${response.status}).`
+                    : `Request failed (${response.status}); server returned a non-JSON response.`);
+            }
+        }
         if (!response.ok) {
-            throw new Error(result.error || `Request failed (${response.status}).`);
+            throw new Error(result && result.error || `Request failed (${response.status}).`);
         }
         return result;
     }
