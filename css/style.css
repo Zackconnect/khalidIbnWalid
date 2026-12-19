@@ -546,6 +546,12 @@ a:hover {
     color: var(--accent-gold-light);
 }
 
+.hero-heading .hero-arabic,
+.hero-heading .hero-translation {
+    text-transform: none;
+    letter-spacing: 0;
+}
+
 .stats-band {
     position: relative;
     isolation: isolate;

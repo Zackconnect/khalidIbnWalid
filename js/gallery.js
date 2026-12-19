@@ -1,5 +1,6 @@
 (function () {
-    const STORAGE_KEY = 'khalid-ibn-walid-gallery';
+    'use strict';
+
     const categories = {
         campus: 'Campus Life',
         activities: 'Student Activities',
@@ -25,27 +26,9 @@
         { id: 'event-4', title: 'Quran Competition', category: 'events', icon: '📚' }
     ];
 
-    function loadItems() {
-        try {
-            const saved = window.localStorage.getItem(STORAGE_KEY);
-            if (saved === null) {
-                return defaultItems.map((item) => ({ ...item }));
-            }
-
-            const parsed = JSON.parse(saved);
-            return Array.isArray(parsed) ? parsed : defaultItems.map((item) => ({ ...item }));
-        } catch (error) {
-            return defaultItems.map((item) => ({ ...item }));
-        }
-    }
-
-    function saveItems(items) {
-        try {
-            window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-            return true;
-        } catch (error) {
-            return false;
-        }
+    async function loadItems() {
+        const result = await window.KWApi.get('/gallery');
+        return result.items;
     }
 
     function escapeHtml(value) {
@@ -59,67 +42,44 @@
     }
 
     function isSafeImageSource(source) {
-        if (typeof source !== 'string' || !source) {
-            return false;
-        }
-
-        if (/^data:image\/(?:jpeg|png|webp|gif);base64,/i.test(source)) {
-            return true;
-        }
-
+        if (typeof source !== 'string' || !source) return false;
+        if (/^data:image\/(?:jpeg|png|webp|gif);base64,/i.test(source)) return true;
         try {
             const url = new URL(source, window.location.href);
             return url.protocol === 'https:' || url.protocol === 'http:';
-        } catch (error) {
+        } catch {
             return false;
         }
     }
 
-    function renderPublicGallery() {
+    async function renderPublicGallery() {
         const grids = document.querySelectorAll('[data-gallery-grid]');
-        if (!grids.length) {
-            return;
+        if (!grids.length) return;
+
+        try {
+            const items = await loadItems();
+            grids.forEach((grid) => {
+                const categoryItems = items.filter((item) => item.category === grid.dataset.galleryGrid);
+                if (!categoryItems.length) {
+                    grid.innerHTML = '<p class="gallery-empty">No gallery items have been added here yet.</p>';
+                    return;
+                }
+
+                grid.innerHTML = categoryItems.map((item, index) => {
+                    const visual = isSafeImageSource(item.image)
+                        ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" loading="lazy">`
+                        : `<div class="gallery-placeholder tone-${index % 4}" aria-hidden="true">${escapeHtml(item.icon || '✦')}</div>`;
+                    return `<article class="gallery-item">${visual}<div class="gallery-caption">${escapeHtml(item.title)}</div></article>`;
+                }).join('');
+            });
+        } catch (error) {
+            console.error('Unable to load public gallery.', error);
+            grids.forEach((grid) => {
+                grid.innerHTML = '<p class="gallery-empty">The gallery could not be loaded. Please try again later.</p>';
+            });
         }
-
-        const items = loadItems();
-        grids.forEach((grid) => {
-            const category = grid.dataset.galleryGrid;
-            const categoryItems = items.filter((item) => item.category === category);
-
-            if (!categoryItems.length) {
-                grid.innerHTML = '<p class="gallery-empty">No gallery items have been added here yet.</p>';
-                return;
-            }
-
-            grid.innerHTML = categoryItems.map((item, index) => {
-                const visual = isSafeImageSource(item.image)
-                    ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" loading="lazy">`
-                    : `<div class="gallery-placeholder tone-${index % 4}" aria-hidden="true">${escapeHtml(item.icon || '✦')}</div>`;
-
-                return `
-                    <article class="gallery-item">
-                        ${visual}
-                        <div class="gallery-caption">${escapeHtml(item.title)}</div>
-                    </article>
-                `;
-            }).join('');
-        });
     }
 
-    window.KWGallery = {
-        categories,
-        defaultItems,
-        escapeHtml,
-        isSafeImageSource,
-        loadItems,
-        renderPublicGallery,
-        saveItems
-    };
-
+    window.KWGallery = { categories, defaultItems, escapeHtml, isSafeImageSource, loadItems, renderPublicGallery };
     renderPublicGallery();
-    window.addEventListener('storage', (event) => {
-        if (event.key === STORAGE_KEY) {
-            renderPublicGallery();
-        }
-    });
 })();

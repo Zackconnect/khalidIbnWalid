@@ -144,30 +144,25 @@
         </div>
     </footer>
 
-    <script src="js/founder-media.js?v=founder-media-1"></script>
+    <script src="js/api.js"></script>
+    <script src="js/founder-media.js?v=founder-media-2"></script>
     <script src="js/i18n.js?v=ar-full-11"></script>
     <script>
         (function () {
             const grid = document.querySelector('[data-founder-media-grid]');
             const api = window.KWFounderMedia;
-            const objectUrls = [];
 
             function renderMedia(items) {
-                objectUrls.forEach((url) => URL.revokeObjectURL(url));
-                objectUrls.length = 0;
-
                 if (!items.length) {
                     grid.innerHTML = '<p class="gallery-empty">Founder photos and videos will appear here.</p>';
                     return;
                 }
 
                 grid.innerHTML = items.map((item) => {
-                    const url = URL.createObjectURL(item.blob);
-                    objectUrls.push(url);
                     const title = api.escapeHtml(item.title);
                     const media = item.mimeType.startsWith('video/')
-                        ? `<video controls preload="metadata" aria-label="${title}"><source src="${url}" type="${api.escapeHtml(item.mimeType)}"></video>`
-                        : `<img src="${url}" alt="${title}" loading="lazy">`;
+                        ? `<video controls preload="metadata" aria-label="${title}"><source src="${api.escapeHtml(item.url)}" type="${api.escapeHtml(item.mimeType)}"></video>`
+                        : `<img src="${api.escapeHtml(item.url)}" alt="${title}" loading="lazy">`;
 
                     return `<article class="gallery-item">${media}<div class="gallery-caption">${title}</div></article>`;
                 }).join('');
@@ -180,9 +175,6 @@
                     grid.innerHTML = '<p class="gallery-empty">Founder media could not be loaded in this browser.</p>';
                 });
 
-            window.addEventListener('beforeunload', () => {
-                objectUrls.forEach((url) => URL.revokeObjectURL(url));
-            });
         })();
     </script>
     <script src="js/script.js?v=nav-responsive-3"></script>

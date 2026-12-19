@@ -434,32 +434,22 @@ function initFormHandling() {
     }
 }
 
-function saveWebsiteSubmission(type, data) {
-    const storageKey = 'khalid-ibn-walid-submissions';
+const pendingSubmissionForms = new WeakSet();
 
+async function saveWebsiteSubmission(type, data, form) {
+    if (!window.KWApi) {
+        throw new Error('The website API is unavailable.');
+    }
+    if (pendingSubmissionForms.has(form)) return false;
+    const submitButton = form.querySelector('[type="submit"]');
+    pendingSubmissionForms.add(form);
+    if (submitButton) submitButton.disabled = true;
     try {
-        const saved = window.localStorage.getItem(storageKey);
-        const submissions = saved ? JSON.parse(saved) : [];
-        if (!Array.isArray(submissions)) {
-            throw new Error('Stored website submissions are not in the expected format.');
-        }
-
-        const id = window.crypto && typeof window.crypto.randomUUID === 'function'
-            ? window.crypto.randomUUID()
-            : `submission-${Date.now()}-${Math.random().toString(16).slice(2)}`;
-
-        submissions.unshift({
-            id,
-            type,
-            data,
-            status: 'New',
-            submittedAt: new Date().toISOString()
-        });
-        window.localStorage.setItem(storageKey, JSON.stringify(submissions));
+        await window.KWApi.post('/submissions', { type, data });
         return true;
-    } catch (error) {
-        console.error('Unable to save website submission in this browser.', error);
-        return false;
+    } finally {
+        pendingSubmissionForms.delete(form);
+        if (submitButton) submitButton.disabled = false;
     }
 }
 
@@ -468,7 +458,7 @@ function getSubmissionData(form) {
 }
 
 // Admission Form Handler
-function handleAdmissionSubmit(e) {
+async function handleAdmissionSubmit(e) {
     e.preventDefault();
     
     const data = getSubmissionData(e.target);
@@ -479,8 +469,11 @@ function handleAdmissionSubmit(e) {
         return;
     }
 
-    if (!saveWebsiteSubmission('admission', data)) {
-        showNotification('Your application could not be saved in this browser. Please try again.', 'error');
+    try {
+        if (!await saveWebsiteSubmission('admission', data, e.target)) return;
+    } catch (error) {
+        console.error('Unable to save admission application.', error);
+        showNotification(error.message || 'Your application could not be submitted. Please try again.', 'error');
         return;
     }
 
@@ -489,7 +482,7 @@ function handleAdmissionSubmit(e) {
 }
 
 // Donation Form Handler
-function handleDonationSubmit(e) {
+async function handleDonationSubmit(e) {
     e.preventDefault();
     
     const data = getSubmissionData(e.target);
@@ -499,8 +492,11 @@ function handleDonationSubmit(e) {
         return;
     }
 
-    if (!saveWebsiteSubmission('donation', data)) {
-        showNotification('Your donation request could not be saved in this browser. Please try again.', 'error');
+    try {
+        if (!await saveWebsiteSubmission('donation', data, e.target)) return;
+    } catch (error) {
+        console.error('Unable to save donation request.', error);
+        showNotification(error.message || 'Your donation request could not be submitted. Please try again.', 'error');
         return;
     }
 
@@ -509,7 +505,7 @@ function handleDonationSubmit(e) {
 }
 
 // Zakat Form Handler
-function handleZakatSubmit(e) {
+async function handleZakatSubmit(e) {
     e.preventDefault();
     
     const data = getSubmissionData(e.target);
@@ -519,8 +515,11 @@ function handleZakatSubmit(e) {
         return;
     }
 
-    if (!saveWebsiteSubmission('zakat', data)) {
-        showNotification('Your Zakat request could not be saved in this browser. Please try again.', 'error');
+    try {
+        if (!await saveWebsiteSubmission('zakat', data, e.target)) return;
+    } catch (error) {
+        console.error('Unable to save Zakat request.', error);
+        showNotification(error.message || 'Your Zakat request could not be submitted. Please try again.', 'error');
         return;
     }
 
@@ -529,7 +528,7 @@ function handleZakatSubmit(e) {
 }
 
 // Qurbani Form Handler
-function handleQurbaniSubmit(e) {
+async function handleQurbaniSubmit(e) {
     e.preventDefault();
     
     const data = getSubmissionData(e.target);
@@ -540,8 +539,11 @@ function handleQurbaniSubmit(e) {
     }
 
     const total = calculateQurbaniTotal(data.animalType, parseInt(data.quantity));
-    if (!saveWebsiteSubmission('qurbani', { ...data, amount: total })) {
-        showNotification('Your Layyah arrangement could not be saved in this browser. Please try again.', 'error');
+    try {
+        if (!await saveWebsiteSubmission('qurbani', { ...data, amount: total }, e.target)) return;
+    } catch (error) {
+        console.error('Unable to save Layyah arrangement.', error);
+        showNotification(error.message || 'Your Layyah arrangement could not be submitted. Please try again.', 'error');
         return;
     }
 
@@ -550,7 +552,7 @@ function handleQurbaniSubmit(e) {
 }
 
 // Contact Form Handler
-function handleContactSubmit(e) {
+async function handleContactSubmit(e) {
     e.preventDefault();
     
     const data = getSubmissionData(e.target);
@@ -560,8 +562,11 @@ function handleContactSubmit(e) {
         return;
     }
 
-    if (!saveWebsiteSubmission('message', data)) {
-        showNotification('Your message could not be saved in this browser. Please try again.', 'error');
+    try {
+        if (!await saveWebsiteSubmission('message', data, e.target)) return;
+    } catch (error) {
+        console.error('Unable to save contact message.', error);
+        showNotification(error.message || 'Your message could not be submitted. Please try again.', 'error');
         return;
     }
 
