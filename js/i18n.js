@@ -36,6 +36,7 @@
         'Arabic Studies': 'دراسات اللغة العربية',
         'Islamic Studies': 'الدراسات الإسلامية',
         'Makaranta': 'المكارنتا',
+        'Islamic and Quran Studies': 'الدراسات الإسلامية ودراسات القرآن الكريم',
         'Kindergarten': 'رياض الأطفال',
         'Primary School': 'المدرسة الابتدائية',
         'Junior High School': 'المرحلة الإعدادية',
